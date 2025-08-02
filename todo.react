@@ -1,0 +1,115 @@
+import { useState } from 'react'
+import { Button } from "/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "/components/ui/card"
+import { Input } from "/components/ui/input"
+import { Label } from "/components/ui/label"
+import { Trash2, Plus } from 'lucide-react'
+
+interface Task {
+  id: number
+  title: string
+  completed: boolean
+}
+
+export default function TaskManager() {
+  const [tasks, setTasks] = useState<Task[]>([
+    { id: 1, title: 'Complete project documentation', completed: false },
+    { id: 2, title: 'Review pull requests', completed: false },
+    { id: 3, title: 'Update team on progress', completed: true }
+  ])
+  const [newTaskTitle, setNewTaskTitle] = useState('')
+
+  const addTask = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (newTaskTitle.trim()) {
+      const newTask: Task = {
+        id: Date.now(),
+        title: newTaskTitle.trim(),
+        completed: false
+      }
+      setTasks([...tasks, newTask])
+      setNewTaskTitle('')
+    }
+  }
+
+  const deleteTask = (id: number) => {
+    setTasks(tasks.filter(task => task.id !== id))
+  }
+
+  const toggleTask = (id: number) => {
+    setTasks(tasks.map(task => 
+      task.id === id ? { ...task, completed: !task.completed } : task
+    ))
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-3xl font-bold text-center mb-8">Task Manager</h1>
+        
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>Add New Task</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={addTask} className="flex gap-2">
+              <div className="flex-1">
+                <Label htmlFor="task-input" className="sr-only">Task title</Label>
+                <Input
+                  id="task-input"
+                  type="text"
+                  placeholder="Enter task title..."
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <Button type="submit" className="flex items-center gap-2">
+                <Plus className="w-4 h-4" />
+                Add Task
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Your Tasks ({tasks.filter(t => !t.completed).length} remaining)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {tasks.length === 0 ? (
+              <p className="text-center text-gray-500 py-8">No tasks yet. Add one above!</p>
+            ) : (
+              <ul className="space-y-2">
+                {tasks.map((task) => (
+                  <li
+                    key={task.id}
+                    className="flex items-center gap-3 p-3 rounded-lg border hover:bg-gray-50 transition-colors"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={task.completed}
+                      onChange={() => toggleTask(task.id)}
+                      className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                    />
+                    <span className={`flex-1 ${task.completed ? 'line-through text-gray-500' : ''}`}>
+                      {task.title}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => deleteTask(task.id)}
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
